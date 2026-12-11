@@ -1,0 +1,86 @@
+name: Security Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# O alvo é uma instância local do OWASP Juice Shop criada dentro do próprio job.
+# Nenhum sistema externo é testado.
+
+jobs:
+  security-tests:
+    name: Testes de segurança (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      juice-shop:
+        image: bkimminich/juice-shop:latest
+        ports:
+          - 3000:3000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Verificar tipos (TypeScript)
+        run: npm run typecheck
+
+      - name: Instalar navegador
+        run: npx playwright install --with-deps chromium
+
+      - name: Aguardar o Juice Shop subir
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3000/rest/admin/application-version && exit 0
+            sleep 2
+          done
+          echo "Juice Shop não respondeu a tempo" && exit 1
+
+      - name: Executar testes de segurança
+        run: npx playwright test
+
+      - name: Publicar relatório
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-testes-seguranca
+          path: playwright-report/
+          retention-days: 14
+
+  zap-baseline:
+    name: Varredura DAST (OWASP ZAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      juice-shop:
+        image: bkimminich/juice-shop:latest
+        ports:
+          - 3000:3000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Aguardar o Juice Shop subir
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3000/rest/admin/application-version && exit 0
+            sleep 2
+          done
+          echo "Juice Shop não respondeu a tempo" && exit 1
+
+      - name: ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.13.0
+        with:
+          target: http://localhost:3000
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: relatorio-zap

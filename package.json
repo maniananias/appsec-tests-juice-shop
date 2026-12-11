@@ -1,0 +1,20 @@
+{
+  "name": "appsec-tests-juice-shop",
+  "version": "1.0.0",
+  "description": "Testes de segurança automatizados (OWASP Top 10) contra o OWASP Juice Shop, com Playwright e OWASP ZAP",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit",
+    "juice-shop": "docker run --rm -p 3000:3000 bkimminich/juice-shop"
+  },
+  "keywords": ["appsec", "owasp", "security-testing", "playwright", "zap", "juice-shop"],
+  "author": "Gabriel Mani Ananias",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}
