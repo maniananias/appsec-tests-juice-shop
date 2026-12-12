@@ -186,4 +186,17 @@ http://localhost:3000/#/search?q=<iframe src="javascript:alert(`xss`)">
 
 ## Varredura automatizada (OWASP ZAP)
 
-A varredura *baseline* do ZAP roda a cada push e verifica passivamente a aplicação (cabeçalhos ausentes, cookies inseguros, divulgação de informações). O relatório completo fica nos artefatos da execução, na aba **Actions** do GitHub, com o nome `relatorio-zap`.
+A varredura *baseline* do ZAP roda a cada push e analisa passivamente as respostas da aplicação. Na execução de referência foram **62 verificações aprovadas** e **6 alertas**:
+
+| Alerta (ID ZAP) | Ocorrências | Significado |
+|---|---:|---|
+| Content Security Policy (CSP) Header Not Set (10038) | 5 | Sem CSP, o navegador não tem uma barreira extra contra XSS como o VULN-008 |
+| Cross-Origin-Embedder-Policy Header Missing (90004) | 10 | Falta isolamento entre origens no navegador |
+| Cross-Domain Misconfiguration (10098) | 5 | CORS permissivo: outros sites podem ler respostas da API |
+| Dangerous JS Functions (10110) | 2 | Uso de funções como `eval` / `bypassSecurityTrust` no JavaScript |
+| Storable and Cacheable Content (10049) | 6 | Respostas podem ficar em cache intermediário |
+| Modern Web Application (10109) | 5 | Informativo: aplicação SPA, indica usar o spider AJAX |
+
+O relatório completo (HTML, Markdown e JSON) fica nos artefatos de cada execução, na aba **Actions** do GitHub, com o nome `relatorio-zap`, e o resumo aparece na própria página da execução.
+
+**Observação:** a varredura baseline é passiva e não encontrou as injeções confirmadas manualmente (VULN-001 a VULN-004). Isso mostra que ferramentas automáticas complementam, mas não substituem, testes direcionados.
