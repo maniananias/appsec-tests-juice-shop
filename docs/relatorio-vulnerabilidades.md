@@ -186,4 +186,4 @@ http://localhost:3000/#/search?q=<iframe src="javascript:alert(`xss`)">
 
 ## Varredura automatizada (OWASP ZAP)
 
-A varredura *baseline* do ZAP roda a cada push e verifica passivamente a aplicação (cabeçalhos ausentes, cookies inseguros, divulgação de informações). O relatório completo fica nos artefatos da execução, na aba **Actions** do GitHub, com o nome `relatorio_zap`.
+A varredura *baseline* do ZAP roda a cada push e verifica passivamente a aplicação (cabeçalhos ausentes, cookies inseguros, divulgação de informações). O relatório completo fica nos artefatos da execução, na aba **Actions** do GitHub, com o nome `relatorio-zap`.

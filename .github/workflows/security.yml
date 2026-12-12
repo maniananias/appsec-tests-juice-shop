@@ -78,9 +78,24 @@ jobs:
           echo "Juice Shop não respondeu a tempo" && exit 1
 
       - name: ZAP Baseline Scan
-        uses: zaproxy/action-baseline@v0.13.0
+        run: |
+          mkdir -p zap && chmod 777 zap
+          docker run --rm --network=host -v "$PWD/zap:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
+            -t http://localhost:3000 \
+            -r relatorio-zap.html -w relatorio-zap.md -J relatorio-zap.json \
+            -I   # alertas viram aviso, não falha do pipeline
+
+      - name: Resumo no GitHub
+        if: ${{ !cancelled() }}
+        run: |
+          echo "## Varredura OWASP ZAP (baseline)" >> "$GITHUB_STEP_SUMMARY"
+          cat zap/relatorio-zap.md >> "$GITHUB_STEP_SUMMARY" || echo "Relatório não gerado" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar relatório do ZAP
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
         with:
-          target: http://localhost:3000
-          allow_issue_writing: false
-          fail_action: false
-          artifact_name: relatorio_zap
+          name: relatorio-zap
+          path: zap/
+          retention-days: 14
